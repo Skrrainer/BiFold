@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open in FoldRead</title>
+  <style>
+    body {
+      background: #0d0b09;
+      color: #f5efe6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+      text-align: center;
+    }
+    .card {
+      background: #181410;
+      border: 1px solid #3a2d1e;
+      border-radius: 16px;
+      padding: 28px 24px;
+      max-width: 380px;
+      width: 100%;
+    }
+    h2 { color: #ffb74d; margin: 0 0 8px; font-size: 20px; }
+    p { color: #ccb89b; font-size: 14px; margin: 0 0 24px; word-break: break-word; }
+    .btn {
+      display: block;
+      background: #ffb74d;
+      color: #0d0b09;
+      font-weight: 700;
+      font-size: 16px;
+      text-decoration: none;
+      padding: 14px 20px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 id="title">Shared via FoldRead</h2>
+    <p id="subtitle">Tap below to open this chapter or article in FoldRead.</p>
+    <a id="openBtn" class="btn" href="#">Open in FoldRead</a>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const targetUrl = params.get("url") || "";
+    const title = params.get("title") || "Shared Content";
+
+    document.getElementById("title").textContent = title;
+    if (targetUrl) {
+      try {
+        document.getElementById("subtitle").textContent = "Source: " + new URL(targetUrl).hostname;
+      } catch (e) {}
+
+      // Android intent:// URL explicitly targets com.foldread.app and survives user taps in Chrome/WebViews
+      const intentUri =
+        "intent://open?url=" + encodeURIComponent(targetUrl) +
+        "&title=" + encodeURIComponent(title) +
+        "#Intent;scheme=foldread;package=com.foldread.app;end";
+
+      const btn = document.getElementById("openBtn");
+      btn.href = intentUri;
+
+      // Attempt automatic handoff first, while keeping the button ready if browser blocks auto-redirect
+      window.location.href = intentUri;
+    }
+  </script>
+</body>
+</html>
